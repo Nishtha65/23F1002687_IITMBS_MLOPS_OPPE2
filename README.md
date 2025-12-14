@@ -84,8 +84,6 @@ Alerts on severe drift for retraining.
 
 Installation & Usage
 1. Clone the repo
-git clone <REPO_URL>
-cd heart-disease-prediction
 
 2. Install dependencies
 pip install -r requirements.txt
@@ -104,5 +102,5 @@ docker push gcr.io/PROJECT_ID/heart-api
 kubectl apply -f deployment.yaml
 kubectl apply -f hpa.yaml
 
-7. Load Testing
+8. Load Testing
 wrk -t12 -c2000 -d60s http://API_IP:8080/predict
