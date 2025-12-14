@@ -98,9 +98,5 @@ python run_analysis.py
 docker build -t gcr.io/PROJECT_ID/heart-api .
 docker push gcr.io/PROJECT_ID/heart-api
 
-6. Deploy on Kubernetes
-kubectl apply -f deployment.yaml
-kubectl apply -f hpa.yaml
-
-8. Load Testing
+6. Load Testing
 wrk -t12 -c2000 -d60s http://API_IP:8080/predict
