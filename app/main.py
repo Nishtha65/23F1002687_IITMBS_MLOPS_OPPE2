@@ -1,26 +1,47 @@
-from fastapi import FastAPI
-import joblib
+# main.py
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 import pandas as pd
-import time
+import numpy as np
 import logging
-from sample import generate_data
+import joblib
+from sample_data import generate_data
 
-app = FastAPI()
-model = joblib.load("model.pkl")
+# Setup logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
 
-logging.basicConfig(level=logging.INFO)
+app = FastAPI(title="Heart Disease Prediction API")
+
+# Load your trained model
+model = joblib.load("model.pkl")  # Replace with your real model path
+
+# Define input schema for single sample
+class HeartSample(BaseModel):
+    age: int
+    chol: int
+    trestbps: int
+    thalach: int
 
 @app.post("/predict")
-def predict(data: dict):
-    start = time.time()
-    df = generate_data(10)
-    prob = model.predict_proba(df)[0][1]
-    pred = int(prob >= 0.5)
-    latency = time.time() - start
-    logging.info(f"prediction={pred}, prob={prob}, latency={latency}")
+def predict(sample: HeartSample):
+    # Convert sample to DataFrame
+    df = pd.DataFrame([sample.dict()])
+    logging.info(f"Received sample: {df.to_dict(orient='records')}")
+    
+    # Make prediction
+    try:
+        pred = model.predict(df)[0]
+        logging.info(f"Prediction: {pred}")
+        return {"prediction": int(pred)}
+    except Exception as e:
+        logging.error(f"Prediction error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-    return {
-        "prediction": pred,
-        "probability": prob,
-        "latency_sec": latency
-    }
+@app.get("/batch-sample")
+def batch_sample(n: int = 100):
+    df = generate_data(n)
+    logging.info(f"Generated batch of {n} samples")
+    return df.to_dict(orient="records")

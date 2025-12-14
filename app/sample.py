@@ -8,5 +8,5 @@ def generate_data(n=100):
         "trestbps": np.random.randint(90, 180, n),
         "thalach": np.random.randint(100, 200, n)
     })
-df = generate_data(10)
+df = generate_data(100)
 print(df)
